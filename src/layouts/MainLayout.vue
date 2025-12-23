@@ -1,81 +1,76 @@
 <template>
   <q-layout view="lHh Lpr lFf">
-    <q-header elevated>
+    <!-- HEADER -->
+    <q-header elevated :class="$q.dark.isActive ? 'bg-grey-10 text-white' : 'bg-white text-black'">
       <q-toolbar>
-        <q-btn flat dense round icon="menu" aria-label="Menu" @click="toggleLeftDrawer" />
+        <!-- Logo -->
+        <q-avatar square size="40px" class="q-mr-sm" v-if="activeRestaurant?.logo">
+          <img :src="activeRestaurant.logo" />
+        </q-avatar>
 
-        <q-toolbar-title> Quasar App </q-toolbar-title>
+        <q-toolbar-title>
+          {{ activeRestaurant?.name || 'Restaurant POS' }}
+        </q-toolbar-title>
 
-        <div>Quasar v{{ $q.version }}</div>
+        <!-- Navigation Buttons -->
+        <div class="q-gutter-sm">
+          <q-btn
+            flat
+            label="Restaurant"
+            to="/restaurant"
+            :color="$q.dark.isActive ? 'white' : 'black'"
+          />
+          <q-btn flat label="Items" to="/items" :color="$q.dark.isActive ? 'white' : 'black'" />
+          <q-btn flat label="Orders" to="/orders" :color="$q.dark.isActive ? 'white' : 'black'" />
+          <q-btn
+            flat
+            label="Invoices"
+            to="/invoice"
+            :color="$q.dark.isActive ? 'white' : 'black'"
+          />
+        </div>
+
+        <!-- Theme Switcher -->
+        <q-toggle
+          v-model="isDark"
+          dense
+          color="primary"
+          label="Dark Mode"
+          class="q-ml-md"
+          @update:model-value="toggleTheme"
+        />
       </q-toolbar>
     </q-header>
 
-    <q-drawer v-model="leftDrawerOpen" show-if-above bordered>
-      <q-list>
-        <q-item-label header> Essential Links </q-item-label>
-
-        <EssentialLink v-for="link in linksList" :key="link.title" v-bind="link" />
-      </q-list>
-    </q-drawer>
-
-    <q-page-container>
+    <!-- PAGE CONTENT -->
+    <q-page-container :class="$q.dark.isActive ? 'bg-grey-9 text-white' : 'bg-grey-2 text-black'">
       <router-view />
     </q-page-container>
+
+    <!-- FOOTER -->
+    <q-footer
+      :class="$q.dark.isActive ? 'bg-grey-10 text-white' : 'bg-white text-black'"
+      class="text-center"
+    >
+      &copy; {{ new Date().getFullYear() }} Restaurant POS
+    </q-footer>
   </q-layout>
 </template>
 
 <script setup>
 import { ref } from 'vue'
-import EssentialLink from 'components/EssentialLink.vue'
+import { useQuasar } from 'quasar'
+import { activeRestaurant } from 'stores/restaurantStore'
 
-const linksList = [
-  {
-    title: 'Docs',
-    caption: 'quasar.dev',
-    icon: 'school',
-    link: 'https://quasar.dev',
-  },
-  {
-    title: 'Github',
-    caption: 'github.com/quasarframework',
-    icon: 'code',
-    link: 'https://github.com/quasarframework',
-  },
-  {
-    title: 'Discord Chat Channel',
-    caption: 'chat.quasar.dev',
-    icon: 'chat',
-    link: 'https://chat.quasar.dev',
-  },
-  {
-    title: 'Forum',
-    caption: 'forum.quasar.dev',
-    icon: 'record_voice_over',
-    link: 'https://forum.quasar.dev',
-  },
-  {
-    title: 'Twitter',
-    caption: '@quasarframework',
-    icon: 'rss_feed',
-    link: 'https://twitter.quasar.dev',
-  },
-  {
-    title: 'Facebook',
-    caption: '@QuasarFramework',
-    icon: 'public',
-    link: 'https://facebook.quasar.dev',
-  },
-  {
-    title: 'Quasar Awesome',
-    caption: 'Community Quasar projects',
-    icon: 'favorite',
-    link: 'https://awesome.quasar.dev',
-  },
-]
+const $q = useQuasar()
+const isDark = ref(localStorage.getItem('darkMode') === 'true')
 
-const leftDrawerOpen = ref(false)
+// Apply dark mode globally on load
+$q.dark.set(isDark.value)
 
-function toggleLeftDrawer() {
-  leftDrawerOpen.value = !leftDrawerOpen.value
+// Toggle theme
+const toggleTheme = () => {
+  $q.dark.set(isDark.value)
+  localStorage.setItem('darkMode', isDark.value)
 }
 </script>
